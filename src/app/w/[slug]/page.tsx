@@ -1,11 +1,16 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { getWallpaperBySlug } from "@/lib/db";
+import {
+  getStaticWallpaperBySlug,
+  getStaticWallpapers,
+} from "@/lib/catalog";
 import { formatAspectRatio, formatBytes } from "@/lib/format";
 import { DetailActions } from "@/components/DetailActions";
 
-export const dynamic = "force-dynamic";
+export function generateStaticParams() {
+  return getStaticWallpapers().map((w) => ({ slug: w.slug }));
+}
 
 export default async function WallpaperDetailPage({
   params,
@@ -13,7 +18,7 @@ export default async function WallpaperDetailPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const wallpaper = getWallpaperBySlug(slug);
+  const wallpaper = getStaticWallpaperBySlug(slug);
 
   if (!wallpaper) {
     notFound();
@@ -64,8 +69,6 @@ export default async function WallpaperDetailPage({
               <span>{formatBytes(wallpaper.fileSize)}</span>
               <span className="text-zinc-700">·</span>
               <span>{wallpaper.orientation}</span>
-              <span className="text-zinc-700">·</span>
-              <span>{wallpaper.downloads} saves</span>
             </div>
 
             {wallpaper.tags.length > 0 && (

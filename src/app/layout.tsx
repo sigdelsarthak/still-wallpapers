@@ -6,7 +6,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "still. — curated wallpaper archive",
   description:
-    "A quiet, high-resolution wallpaper archive served locally from your Mac.",
+    "A quiet, high-resolution curated wallpaper archive with balanced masonry browsing and instant full-res downloads.",
 };
 
 export const viewport: Viewport = {

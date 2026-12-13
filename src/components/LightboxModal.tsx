@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import type { Wallpaper } from "@/types/wallpaper";
+import { BASE_PATH, triggerFileDownload } from "@/lib/catalog";
 import { formatAspectRatio, formatBytes } from "@/lib/format";
 
 interface LightboxModalProps {
@@ -44,6 +45,7 @@ export function LightboxModal({
 
   const hasPrev = currentIndex > 0;
   const hasNext = currentIndex < wallpapers.length - 1;
+  const isBrowserUpload = wallpaper?.id.startsWith("local-");
 
   useEffect(() => {
     setFullLoaded(false);
@@ -69,7 +71,7 @@ export function LightboxModal({
         wallpaper
       ) {
         onDownloadTriggered?.(wallpaper.id);
-        window.location.href = wallpaper.downloadUrl;
+        triggerFileDownload(wallpaper.downloadUrl, wallpaper.filename);
       }
     };
 
@@ -91,7 +93,9 @@ export function LightboxModal({
   if (!wallpaper) return null;
 
   const copyShareUrl = async () => {
-    const url = `${window.location.origin}/w/${wallpaper.slug}`;
+    const url = isBrowserUpload
+      ? window.location.href
+      : `${window.location.origin}${BASE_PATH}/w/${wallpaper.slug}/`;
     try {
       await navigator.clipboard.writeText(url);
       setCopiedLink(true);
@@ -114,7 +118,7 @@ export function LightboxModal({
   const handleDelete = async () => {
     if (!onDelete || deleting) return;
     const confirmed = window.confirm(
-      `Remove "${wallpaper.title}" from your Mac storage and database?`
+      `Remove "${wallpaper.title}" from your browser uploads?`
     );
     if (!confirmed) return;
     setDeleting(true);
@@ -130,7 +134,6 @@ export function LightboxModal({
       className="fixed inset-0 z-50 flex flex-col bg-[#060607]/92 backdrop-blur-2xl"
       onClick={onClose}
     >
-      {/* Top quiet chrome */}
       <div
         className="flex items-center justify-between px-4 py-3 sm:px-6"
         onClick={(e) => e.stopPropagation()}
@@ -165,14 +168,16 @@ export function LightboxModal({
             )}
           </button>
 
-          <Link
-            href={`/w/${wallpaper.slug}`}
-            className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-white/25 hover:text-white"
-            title="Open standalone page"
-          >
-            <ExternalLink className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">page</span>
-          </Link>
+          {!isBrowserUpload && (
+            <Link
+              href={`/w/${wallpaper.slug}/`}
+              className="inline-flex items-center gap-1.5 rounded-[2px] border border-white/10 bg-white/[0.03] px-2.5 py-1.5 font-mono text-[11px] text-zinc-300 transition-colors hover:border-white/25 hover:text-white"
+              title="Open standalone page"
+            >
+              <ExternalLink className="h-3.5 w-3.5" />
+              <span className="hidden sm:inline">page</span>
+            </Link>
+          )}
 
           <button
             type="button"
@@ -185,7 +190,6 @@ export function LightboxModal({
         </div>
       </div>
 
-      {/* Center image stage */}
       <div className="relative flex min-h-0 flex-1 items-center justify-center px-4 py-2 sm:px-14">
         {hasPrev && (
           <button
@@ -205,7 +209,6 @@ export function LightboxModal({
           className="relative flex max-h-full max-w-full items-center justify-center"
           onClick={(e) => e.stopPropagation()}
         >
-          {/* Low-res thumb underneath while full-res loads */}
           {!fullLoaded && (
             <img
               src={wallpaper.thumbUrl}
@@ -219,7 +222,9 @@ export function LightboxModal({
             alt={wallpaper.title}
             onLoad={() => setFullLoaded(true)}
             className={`max-h-[calc(100vh-190px)] max-w-full rounded-[3px] object-contain shadow-2xl ring-1 ring-white/10 transition-opacity duration-300 ${
-              fullLoaded ? "opacity-100" : "pointer-events-none absolute inset-0 opacity-0"
+              fullLoaded
+                ? "opacity-100"
+                : "pointer-events-none absolute inset-0 opacity-0"
             }`}
           />
         </div>
@@ -239,7 +244,6 @@ export function LightboxModal({
         )}
       </div>
 
-      {/* Bottom editorial metadata dock */}
       <div
         className="border-t border-white/[0.08] bg-[#0a0a0c]/90 px-4 py-4 backdrop-blur-xl sm:px-6"
         onClick={(e) => e.stopPropagation()}
@@ -310,7 +314,7 @@ export function LightboxModal({
 
             <a
               href={wallpaper.downloadUrl}
-              download
+              download={wallpaper.filename}
               onClick={() => onDownloadTriggered?.(wallpaper.id)}
               className="inline-flex items-center gap-2 rounded-[2px] bg-zinc-100 px-4 py-2 font-mono text-[12px] font-medium text-zinc-950 transition-colors hover:bg-white"
             >

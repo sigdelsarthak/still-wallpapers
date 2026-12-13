@@ -78,7 +78,7 @@ export function WallpaperCard({
 
         <a
           href={wallpaper.downloadUrl}
-          download
+          download={wallpaper.filename}
           onClick={handleSaveClick}
           title="Download full resolution"
           className="inline-flex shrink-0 items-center gap-1 rounded-[2px] border border-white/15 bg-black/55 px-2.5 py-1 font-mono text-[11px] text-zinc-100 backdrop-blur-md transition-colors hover:border-white hover:bg-white hover:text-black"

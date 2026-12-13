@@ -1,31 +1,28 @@
-import { isAdminAuthenticated } from "@/lib/auth";
-import { getArchiveStats, listTags, listWallpapers } from "@/lib/db";
+import {
+  computeStats,
+  computeTags,
+  getStaticWallpapers,
+} from "@/lib/catalog";
 import { GalleryClient } from "@/components/GalleryClient";
 
-export const dynamic = "force-dynamic";
-
-export default async function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tag?: string }>;
-}) {
-  const sp = await searchParams;
-  const initialTag = sp.tag?.trim().toLowerCase() || "";
-
-  const list = listWallpapers({
-    tag: initialTag || undefined,
-    page: 1,
-    limit: 24,
-  });
-  const tags = listTags();
-  const stats = getArchiveStats();
-  const isAdmin = await isAdminAuthenticated();
+export default function HomePage() {
+  const items = getStaticWallpapers();
+  const tags = computeTags(items);
+  const stats = computeStats(items);
 
   return (
     <GalleryClient
-      initialData={{ ...list, tags, stats }}
-      initialIsAdmin={isAdmin}
-      initialTag={initialTag}
+      initialData={{
+        items,
+        total: items.length,
+        page: 1,
+        limit: items.length,
+        totalPages: 1,
+        hasMore: false,
+        tags,
+        stats,
+      }}
+      initialIsAdmin={false}
     />
   );
 }
